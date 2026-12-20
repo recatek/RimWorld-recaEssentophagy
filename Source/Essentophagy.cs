@@ -393,6 +393,18 @@ namespace Recatek.Essentophagy
             pawn.needs?.AddOrRemoveNeedsAsAppropriate();
         }
 
+        private static void MoveBeforeGeneticTraits(List<Trait> traits, Trait trait)
+        {
+            int current = traits.IndexOf(trait);
+            int firstGenetic = traits.FindIndex(other => other.sourceGene != null);
+
+            if (firstGenetic >= 0 && firstGenetic < current)
+            {
+                traits.RemoveAt(current);
+                traits.Insert(firstGenetic, trait);
+            }
+        }
+
         private static void InstallTrait(Pawn pawn, Trait trait)
         {
             // Special case: clobber same-trait/different-degree traits
@@ -407,6 +419,7 @@ namespace Recatek.Essentophagy
             }
 
             pawn.story.traits.GainTrait(trait, true);
+            MoveBeforeGeneticTraits(pawn.story.traits.allTraits, trait);
 
             List<SkillGain> skillGains = trait.CurrentData.skillGains;
             if (skillGains != null && pawn.skills != null)
